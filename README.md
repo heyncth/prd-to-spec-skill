@@ -21,9 +21,9 @@ Spec-kit, BMAD, and friends solve *"how to build a full product correctly"* — 
 
 ## Three pillars
 
-1. **Understand** — read the PRD, find gaps, ask in *one numbered round with recommended answers*, challenge risky choices. Two-round pushback protocol: disagree once, disagree harder with trade-offs, then log your call and move on.
-2. **Establish** — generate approved docs (tier **S by default** for MVP, M/L only when risk justifies it), cross-referenced with `REQ / US / API / TBL` IDs, validated by a script — not by vibes.
-3. **Maintain** — re-run modes for living docs: impact analysis through the ID graph (`--impact REQ-001` → affected stories, endpoints, tables, tasks), Patch, and a P0–P3 drift audit. Docs never silently rot.
+1. **Understand** — flexible entry (raw idea, PRD, feature request, existing codebase): **treat the PRD as untrusted input** — classify every claim, restate your understanding with worked examples, grill gaps in risk order, and emit a Ready / Ready-with-assumptions / Not-ready verdict before anything is generated. One numbered question round with recommended answers; two-round pushback on risky choices. Proactive research when a fact changes a decision.
+2. **Establish** — generate approved docs (tier **S by default** for MVP, M/L only when risk justifies it; spec depth **A essential / B detailed** asked at Gate 0), cross-referenced with `REQ / US / API / TBL` IDs, validated by a script — not by vibes. Tech stack stays agnostic with opinionated defaults; your confirmed stack always wins.
+3. **Maintain** — handoff with per-task coding prompts and checkbox tracking, then living-docs modes: impact analysis through the ID graph (`--impact REQ-001` → affected stories, endpoints, tables, tasks), Patch / Change request, and a P0–P3 drift audit. Docs never silently rot.
 
 **Human-approved decisions. AI-generated documentation. Continuously maintained context.**
 
@@ -86,7 +86,7 @@ npx skills add heyncth/prd-to-spec-skill -a claude-code -a codex -a cursor
 /prd-to-spec-skill
 ```
 
-Paste your PRD or raw idea. The skill detects the mode (`New` / `Patch` / `Drift audit`), announces the document tier, asks one numbered round of questions with recommended answers, reports findings, and asks for approval before writing anything.
+Paste your PRD, raw idea, feature request, or point at an existing codebase. The skill detects the mode (`New` / `Patch` / `Change request` / `Drift audit`), announces the document tier and asks spec depth (A essential / B detailed), asks one numbered round of questions with recommended answers, reports findings, and asks for approval before writing anything. After handoff it can feed you one plan task at a time as a ready-to-paste coding prompt.
 
 Validation anytime:
 

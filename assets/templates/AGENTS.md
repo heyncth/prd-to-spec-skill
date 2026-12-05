@@ -16,6 +16,8 @@ On session start, read in this order:
 
 Never implement from memory of a doc — re-read the relevant section.
 
+Before implementing a task: restate what it must do + name the verify command. Either unclear → ask, don't guess.
+
 ## 2. Living-docs law
 If code changes behavior, data shape, API contract, or tech stack:
 1. Identify affected files in `docs/`.

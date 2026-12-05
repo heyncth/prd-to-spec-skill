@@ -17,7 +17,7 @@ Required sections below. Delete this comment block after filling.
 <!-- Measurable outcomes. 3–5 bullets max. -->
 
 ## Non-Goals
-<!-- What this version explicitly will NOT do. Prevents scope creep. -->
+<!-- Explicitly excluded from this version. A PRD without non-goals is not plannable. Prevents scope creep. -->
 
 ## Users & Context
 <!-- Who uses it, in what situation, technical literacy. -->

@@ -21,7 +21,7 @@ Delete this comment block after filling.
 **As a** <role> **I want** <action> **so that** <benefit>.
 
 **Acceptance criteria:**
-- [ ] <!-- concrete, testable condition -->
-- [ ] <!-- concrete, testable condition -->
+- [ ] Given <precondition>, when <action>, then <observable result>
+- [ ] Given <precondition>, when <action>, then <observable result>
 
 **Notes / edge cases:** <!-- only if non-obvious; else delete -->

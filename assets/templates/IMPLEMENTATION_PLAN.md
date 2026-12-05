@@ -4,6 +4,7 @@ Purpose: ordered, verifiable tasks for the coding agent.
 Rules:
   - Checkboxes only: [ ] todo, [x] done + verified, [~] reframed, [-] skipped. No task ID prefixes.
   - Reference REQ-xxx / US-xxx per task so progress traces back to requirements.
+  - Group A (first slice) must be a thin end-to-end tracer bullet: one path works user→data→UI, even if ugly. Split later groups by behavior, never by layer.
   - SIMPLE work → grouped tasks (one task, several steps).
   - COMPLEX / error-prone work → atomic tasks, each with dependencies + a verify step.
   - Verify must be a concrete command or check, not "make sure it works".
