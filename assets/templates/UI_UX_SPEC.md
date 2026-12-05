@@ -16,7 +16,7 @@ Delete this comment block after filling.
 ### <Screen name>
 **Purpose:** <!-- one line -->
 **Components:** <!-- list: form, table, buttons... -->
-**States:** <!-- loading, empty, error, disabled — only meaningful ones -->
+**States:** <!-- every screen needs loading, empty, error, success at minimum — list which apply and what each shows -->
 **Validation:** <!-- client-side rules visible to user; server rules stay in API_SPEC -->
 **Linked flow:** FLOW-xxx
 

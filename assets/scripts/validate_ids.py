@@ -200,6 +200,34 @@ def main() -> int:
         if not re.search(r"\bTBL-\d{3}\b", docs["API_SPEC"]):
             warnings.append("API_SPEC.md references no TBL despite DATABASE.md existing")
 
+    # 6. US -> plan coverage: covered if the US id or any REQ it maps to appears in plan
+    plan_text = docs.get("IMPLEMENTATION_PLAN", "")
+    if plan_text:
+        for us in [i for i in defined if i.startswith("US-")]:
+            if re.search(rf"\b{re.escape(us)}\b", plan_text):
+                continue
+            m = re.search(
+                rf"^#{{1,6}}\s*{us}\b.*?(?=^#{{1,6}}\s*US-\d{{3}}\b|^##\s|\Z)",
+                us_text, re.M | re.S,
+            )
+            block = m.group(0) if m else ""
+            reqs = re.findall(r"\bREQ-\d{3}\b", block)
+            if reqs and not any(re.search(rf"\b{re.escape(r)}\b", plan_text) for r in reqs):
+                warnings.append(f"{us}: neither it nor its REQs ({', '.join(reqs)}) appear in plan")
+
+    # 7. Dead relative links inside docs/
+    for fname, text in docs.items():
+        for m in re.finditer(r"\]\((?!https?://|#|mailto:)([^)]+)\)", text):
+            target = m.group(1).split("#")[0].strip()
+            if not target or any(c in target for c in "*<>"):
+                continue
+            base = (root / "docs") if not target.startswith(("docs/", "../")) else root
+            p = (base / target) if not target.startswith("../") else (root / "docs" / target)
+            if not p.exists():
+                p2 = root / target
+                if not p2.exists():
+                    warnings.append(f"{fname}: dead link {target}")
+
     for w in warnings:
         print(f"WARN : {w}")
     for e in errors:

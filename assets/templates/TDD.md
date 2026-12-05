@@ -23,7 +23,12 @@ Delete this comment block after filling.
      sensitive data handling. Merge into "Key technical decisions" only if trivial. -->
 
 ## Key technical decisions
-<!-- Non-stack technical choices: caching, queues, pagination, error strategy, etc. -->
+<!-- Non-stack technical choices: caching, queues, pagination, error strategy, etc.
+     Name the alternative you rejected and why — one line each. -->
+
+## Failure modes
+<!-- IF the project has auth, payments, real user data, or external integrations:
+     top 3 failures × impact × mitigation. Delete section if none apply. -->
 
 ## Risks & open questions
 <!-- Technical unknowns and their mitigation. Link D-xxx if already decided. -->

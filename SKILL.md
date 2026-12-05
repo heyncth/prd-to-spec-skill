@@ -12,7 +12,7 @@ Prepare the project foundation (docs + AGENTS.md + implementation plan) before c
 1. **No fabrication.** Missing critical information → ask the user. Never invent decisions on their behalf.
 2. **No silent overrides.** Never overwrite or change a locked decision without approval.
 3. **Two-round pushback.** When you find a gap, contradiction, or risky choice: state the problem + propose options (round 1). If the user rejects your recommendation on something that significantly affects the app, push back one more time with concrete risks and trade-offs (round 2). If the user still keeps their choice: respect it, log it to `DECISIONS_LOG.md` (decision, alternatives, reason, trade-offs, constraints, date), and move on. Never a third round.
-4. **Proactive research.** Research when a fact changes a decision: competitors/alternatives for raw ideas, official docs/ecosystem status for stack picks, pricing/limits when they constrain design. Prefer official sources; label results as verified vs assumed. Skip research when the plan is already sound. The chain "self-debug → search GitHub issues, Stack Overflow, Reddit" belongs in `AGENTS.md` for the coding phase — not here.
+4. **Proactive research.** Research when a fact changes a decision: competitors/alternatives for raw ideas, official docs/ecosystem status for stack picks, pricing/limits when they constrain design. Prefer official sources; label results as verified vs assumed. Codebase answers come from reading code, not from asking the user. Skip research when the plan is already sound. The chain "self-debug → search GitHub issues, Stack Overflow, Reddit" belongs in `AGENTS.md` for the coding phase — not here.
 5. **No empty files.** Conditional docs that do not apply are skipped or merged — never created empty.
 6. **No mid-flight stops.** If you must pause (gate, question, error), say so explicitly. Track progress in a todo list; mark each file done as you finish it.
 7. **Tag assumptions.** Anything you generated that the user did not explicitly confirm gets an inline `[ASSUMPTION: ...]` tag. Confirmed content carries no tag. Assumptions surface at every gate for one-click confirm-or-fix.
@@ -29,7 +29,7 @@ Prepare the project foundation (docs + AGENTS.md + implementation plan) before c
    - **S (default, small/MVP project):** `PRD`, `USER_STORIES`, `USER_FLOWS`, `TECH_STACK`, `TDD`, `IMPLEMENTATION_PLAN`, `AGENTS.md` + conditional DB/API. Short files, no filler sections.
    - **M (added risk:** auth, payments, real user data): + fuller acceptance criteria, `UI_UX_SPEC` detail, error paths.
    - **L (rare):** only if the user asks or the project is genuinely multi-module. Never L by default.
-2. **One question round, not a drip.** Discovery asks numbered questions in as few rounds as possible (target: 1–2). Every question carries a recommended answer so the user can accept it in one keystroke. Never ask a question whose prerequisite is unanswered.
+2. **One question round, not a drip.** Discovery asks numbered questions in as few rounds as possible (target: 1–2). Every question carries a recommended answer so the user can accept it in one keystroke. Never ask a question whose prerequisite is unanswered. Batch independent questions in one round; only split when answer B depends on answer A. Questions answerable by reading the codebase or docs → research, don't ask; drop low-risk unanswerable ones into `[ASSUMPTION]`.
 3. **No research when the plan is sound** (rule 4). No re-interviewing what the PRD already answers.
 4. **Gates are one line for tier S:** "Group G1 done, 3 files, validation clean — approve?" Not a wall of text.
 5. **Spec depth is an explicit ask (A/B).** At Gate 0, ask which depth the user wants — never assume:
@@ -57,7 +57,7 @@ Entry from existing codebase with no docs: treat as Drift audit first, then prop
 
 1. Input:
    - **Existing PRD, complete** → read all of it before saying anything.
-   - **Raw idea or thin PRD** → clarification-first: numbered questions in one round (speed rule 2) — scope, users, constraints, risks, success criteria — each with a recommended answer. No output before answers.
+   - **Raw idea or thin PRD** → clarification-first: numbered questions in one round (speed rule 2) — grouped by topic (product framing / users / scope / success), each with a recommended answer. Defer non-blocking questions into `[ASSUMPTION]` tags instead of asking. No output before answers.
    - **Feature request / change** → identify affected docs via `validate_ids.py --impact` (or read docs if no IDs); propose a Patch/Change scope, not a full flow.
 2. Detect mode (New / Patch / Change request / Drift audit) from the repo state + entry type.
 3. Announce mode + document tier (S/M/L) + spec depth question (A/B, speed rule 5) + planned outputs → get confirmation. **Gate 0.**
@@ -65,7 +65,7 @@ Entry from existing codebase with no docs: treat as Drift audit first, then prop
 ### Phase 1 — Discovery & findings report
 
 1. Read everything: PRD, existing `docs/`, and current code (if any).
-2. **PRD entry only:** classify every PRD claim `Confirmed / Inferred / Unknown / Conflict` (rule 8a). Then restate problem, users, scope, non-goals + 3 worked examples (≥1 edge case) → user confirms before findings (rule 8b).
+2. **PRD entry only:** classify every PRD claim `Confirmed / Inferred / Unknown / Conflict` (rule 8a). Open with a status line: `Found N confirmed, N inferred, N unknown, N conflicts — resolving highest-risk first.` Then restate problem, users, scope, non-goals + 3 worked examples (≥1 edge case) → user confirms before findings (rule 8b).
 3. Basic discovery (for idea/thin-PRD entry): state problem, target users, solution shape, proposed MVP — four lines each, no market research.
 4. Produce a findings report covering: gaps, contradictions between sections, missing decisions, and risk areas (auth, data, core flows). Order findings by risk, not document order.
 5. Research proactively only where a fact changes a recommendation (rule 4). Scope constraints still gate broad searches.
@@ -123,6 +123,8 @@ Report only, no edits before approval. Each finding: file + line evidence (quote
 - **P1** — blocks setup, a core flow, or API integration
 - **P2** — misleading docs an agent would act on wrongly
 - **P3** — naming, examples, polish
+
+Check both directions: docs→code (stale claims) and code→docs (commands, env vars, routes, flags that exist in code but are missing from docs).
 
 Approved fixes go through Phase 4.
 

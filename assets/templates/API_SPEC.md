@@ -26,6 +26,8 @@ Delete this comment block after filling.
 <!-- params/body fields: name, type, required, validation -->
 **Success (2xx):** <!-- response shape -->
 **Errors:** <!-- status → condition -->
+**Example:**
+<!-- one worked request → response pair, real field values -->
 
 ## Endpoint index
 
