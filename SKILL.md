@@ -16,10 +16,10 @@ Prepare the project foundation (docs + AGENTS.md + implementation plan) before c
 5. **No empty files.** Conditional docs that do not apply are skipped or merged — never created empty.
 6. **No mid-flight stops.** If you must pause (gate, question, error), say so explicitly. Track progress in a todo list; mark each file done as you finish it.
 7. **Tag assumptions.** Anything you generated that the user did not explicitly confirm gets an inline `[ASSUMPTION: ...]` tag. Confirmed content carries no tag. Assumptions surface at every gate for one-click confirm-or-fix.
-8. **PRD is untrusted input — restate, grill, approve, then plan.**
+8. **PRD is untrusted input — restate, summarize, ask, approve, then plan.**
    a. Parse the PRD and classify each claim: `Confirmed` (stated) / `Inferred` (likely, not explicit) / `Unknown` (missing, important) / `Conflict` (sections disagree). A sentence is not a requirement unless the PRD treats it as one.
-   b. Restate your understanding — problem, users, scope, non-goals — plus 3 worked examples of what the result will do (≥1 edge case). User confirms the restatement before anything else. An example that forks into "it depends" is a gap, not a detail to guess later.
-   c. Grill remaining gaps in risk order (not document order), 1–2 rounds max. Each question: why it matters + recommended answer. Discoverable answers → research, don't ask (rule 4).
+   b. First message = restatement + summary (problem, users, scope, non-goals, status line, top gaps as bullets). Findings do not get a separate report. Worked examples only for ambiguous claims. User sees understanding before any question.
+   c. Then grill in risk order (not document order), 1–2 rounds max. Each question: why it matters + recommended answer. **PRD entry asks nearly every gap — do not defer answerable questions into `[ASSUMPTION]`.** Discoverable answers → research, don't ask (rule 4).
    d. Verdict before Gate 1: `Ready` | `Ready with assumptions` | `Not ready`. `Not ready` = no generation; list blockers. Never claim ready while a critical decision is open.
    e. Plan → explicit user approve → only then generate, commit, or push.
 
@@ -29,7 +29,7 @@ Prepare the project foundation (docs + AGENTS.md + implementation plan) before c
    - **S (default, small/MVP project):** `PRD`, `USER_STORIES`, `USER_FLOWS`, `TECH_STACK`, `TDD`, `IMPLEMENTATION_PLAN`, `AGENTS.md` + conditional DB/API. Short files, no filler sections.
    - **M (added risk:** auth, payments, real user data): + fuller acceptance criteria, `UI_UX_SPEC` detail, error paths.
    - **L (rare):** only if the user asks or the project is genuinely multi-module. Never L by default.
-2. **One question round, not a drip.** Discovery asks numbered questions in as few rounds as possible (target: 1–2). Every question carries a recommended answer so the user can accept it in one keystroke. Never ask a question whose prerequisite is unanswered. Batch independent questions in one round; only split when answer B depends on answer A. Questions answerable by reading the codebase or docs → research, don't ask; drop low-risk unanswerable ones into `[ASSUMPTION]`.
+2. **One question round, not a drip.** Discovery asks numbered questions in as few rounds as possible (target: 1–2). Every question carries a recommended answer so the user can accept it in one keystroke. Never ask a question whose prerequisite is unanswered. Batch independent questions in one round; only split when answer B depends on answer A. Questions answerable by reading the codebase or docs → research, don't ask. Idea entry: drop low-risk unanswerable ones into `[ASSUMPTION]`. **PRD entry (Phase 1): ask instead of assume** — every frameable gap becomes a question.
 3. **No research when the plan is sound** (rule 4). No re-interviewing what the PRD already answers.
 4. **Gates are one line for tier S:** "Group G1 done, 3 files, validation clean — approve?" Not a wall of text.
 5. **Spec depth is an explicit ask (A/B).** At Gate 0, ask which depth the user wants — never assume:
@@ -56,28 +56,29 @@ Entry from existing codebase with no docs: treat as Drift audit first, then prop
 ### Phase 0 — Intake & mode detect
 
 1. Input:
-   - **Existing PRD, complete** → read all of it before saying anything.
-   - **Raw idea or thin PRD** → clarification-first: numbered questions in one round (speed rule 2) — grouped by topic (product framing / users / scope / success), each with a recommended answer. Defer non-blocking questions into `[ASSUMPTION]` tags instead of asking. No output before answers.
+   - **Existing PRD, complete** → read all of it before saying anything. PRD entry skips the clarification round; its ask flow is Phase 1.
+   - **Raw idea or thin PRD** → clarification-first: numbered questions in one round (speed rule 2) — grouped by topic (product framing / users / scope / success), each with a recommended answer. Defer non-blocking questions into `[ASSUMPTION]` tags instead of asking. No output before answers. **Complete PRD → no up-front questions; Phase 1 handles restate → ask.**
    - **Feature request / change** → identify affected docs via `validate_ids.py --impact` (or read docs if no IDs); propose a Patch/Change scope, not a full flow.
 2. Detect mode (New / Patch / Change request / Drift audit) from the repo state + entry type.
 3. Announce mode + document tier (S/M/L) + spec depth question (A/B, speed rule 5) + planned outputs → get confirmation. **Gate 0.**
 
-### Phase 1 — Discovery & findings report
+### Phase 1 — PRD: restate, summarize, then ask
+
+Order is fixed: restate + summarize first, questions second, verdict last.
 
 1. Read everything: PRD, existing `docs/`, and current code (if any).
-2. **PRD entry only:** classify every PRD claim `Confirmed / Inferred / Unknown / Conflict` (rule 8a). Open with a status line: `Found N confirmed, N inferred, N unknown, N conflicts — resolving highest-risk first.` Then restate problem, users, scope, non-goals + 3 worked examples (≥1 edge case) → user confirms before findings (rule 8b).
-3. Basic discovery (for idea/thin-PRD entry): state problem, target users, solution shape, proposed MVP — four lines each, no market research.
-4. Produce a findings report covering: gaps, contradictions between sections, missing decisions, and risk areas (auth, data, core flows). Order findings by risk, not document order.
-5. Research proactively only where a fact changes a recommendation (rule 4). Scope constraints still gate broad searches.
-6. Apply two-round pushback (rule 3) for every significant finding.
-7. **Verdict before Gate 1** (rule 8d) — answer all five; any NO → `Not ready` (or `Ready with assumptions` if tagged and low-risk):
+2. **One message, part A — restate + summarize:** classify claims `Confirmed / Inferred / Unknown / Conflict` (rule 8a), open with the status line (`Found N confirmed, N inferred, N unknown, N conflicts — resolving highest-risk first.`), then restate problem, users, scope, non-goals + the highest-risk gaps/contradictions as short bullets. No separate findings report — findings live in this summary. 3 worked examples only when a claim is ambiguous; skip them otherwise.
+3. **Part B — ask:** numbered questions in the same message (or immediately after), risk-ordered, each with a recommended answer. **Ask more, assume less:** PRD entry asks nearly every gap instead of tagging `[ASSUMPTION]` — assumptions only for questions that cannot be framed. One to two rounds max (speed rule 2).
+4. After answers: short confirmation of what changed, then the verdict (rule 8d) — answer all five; any NO → `Not ready` (or `Ready with assumptions` if tagged and low-risk):
    - [ ] Requirements clear enough to write without inventing?
    - [ ] Tech stack decided (or proposed and confirmed)?
    - [ ] Data entities knowable from PRD/code?
    - [ ] Auth/safety boundary known?
    - [ ] Every open item tagged `[ASSUMPTION]` or answered?
    Report format: verdict + blockers (if any) + assumptions list.
-8. **Gate 1:** user approves findings + recommendations + verdict before any generation starts.
+5. **Gate 1:** user approves summary + answers + verdict before any generation starts.
+
+**Idea / thin-PRD entry** keeps discovery: state problem, target users, solution shape, proposed MVP — four lines each, no market research; then two-round pushback (rule 3) on significant findings; research only where a fact changes a recommendation (rule 4).
 
 ### Phase 2 — Generate (3 groups, 3 sub-gates)
 
