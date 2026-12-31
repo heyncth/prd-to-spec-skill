@@ -70,7 +70,7 @@ Order fixed: restate + summarize first, questions second, verdict last.
 5. **Agent rule files (per Gate 0):** every project gets `AGENTS.md`; Claude Code → root `CLAUDE.md` containing exactly `@AGENTS.md`; Cursor → `.cursor/rules/<name>.mdc` (`alwaysApply` or globs) pointing at `AGENTS.md` + docs. Only generate files for agents the user confirmed.
 6. **Plan task standard:** small enough for one vibe-coding prompt; each task carries `REQ:` refs, checkable `Acceptance:` bullets, and `verify:` of one kind — `auto:` (test/build/typecheck, paste output) / `runtime:` (curl, script, API check) / `manual:` (concrete UI checklist — UI tasks never forced into CLI output). Group A stays a thin tracer bullet; split by behavior, not layer. Checkboxes: `[ ]` open · `[x]` done + verify passed · `[~]` reframed (reason written) · `[-]` skipped (reason written); `[~]`/`[-]` always reported to the user.
 7. **Conditional files:** `DATABASE.md` (no DB), `API_SPEC.md` (no API), `TESTING.md` (no complex logic), `DECISIONS_LOG.md` (no significant trade-offs) — skip or merge, never empty. Depth by risk (R9).
-8. After G3: run `python ./scripts/validate_ids.py` from the project root; fix until clean. **Gate 2 (final):** outputs + validation summary for approval.
+8. After G3: run `python ./scripts/validate_ids.py` from the project root; fix until clean. **Gate 2 (final):** outputs + validation summary for approval. **Gate 2 approval = commit license:** commit the generated foundation in logical units per Git commit discipline, unless the user says no commits.
 
 ### Phase 3 — Handoff & guided coding
 
