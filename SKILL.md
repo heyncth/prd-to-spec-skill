@@ -148,3 +148,13 @@ Mandatory checks (run by `validate_ids.py`): no duplicate IDs; no orphan `US`/`A
 - Strip `[ASSUMPTION]` tags as the user confirms them; anything unconfirmed ships with the tag visible.
 - Never pad to look thorough; never cut critical detail to look short. Tier S files stay short by design.
 - Todo list tracks every file; report status at each gate.
+
+## Git commit discipline
+
+1. **Inspect before acting.** Before any change: `git status`, `git log`, `git diff`, and the repo's commit conventions. Understand working tree, branch state, history. Never overwrite, discard, or accidentally include unrelated changes.
+2. **Plan and organize changes.** Break the task into small, independent logical units. Group by purpose and dependency; set commit boundaries before implementation; order commits so prerequisites land first. If the working tree already mixes unrelated units, split them into separate commits.
+3. **Implement, verify, commit incrementally.** One logical unit at a time. Verify each unit (tests, checks, diff review) before committing; commit immediately when it passes. Each commit = one cohesive logical change. Use selective staging (`git add -p` or equivalent) when one file spans units. Never blindly stage the entire working tree.
+4. **Maintain clean, coherent history.** Commits stay focused, atomic, dependency-ordered. Follow the repo's message conventions. No giant commits mixing features/refactors/fixes/docs. No meaningless commits to inflate count. History must represent the progression of the work.
+5. **Final git audit.** After the task: re-run `git status`, `git diff`, `git log`. All intended changes committed; nothing task-related left behind; unrelated pre-existing changes untouched. Report any remaining uncommitted changes and why they were not committed.
+
+**Core principle:** a commit is an engineering checkpoint — one coherent, independently understandable logical change. Plan commits before implementation, verify before committing, never postpone all commits until the end.
