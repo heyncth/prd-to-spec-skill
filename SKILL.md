@@ -1,153 +1,115 @@
 ---
 name: prd-to-spec-skill
-description: Fast MVP project foundation from a PRD or raw idea — flexible entry (idea/PRD/feature/codebase), adaptive docs, proactive research, stage gates, cross-referenced IDs, handoff + guided coding for Claude Code / Codex / Cursor. Built for solo devs and vibe coding, not heavyweight delivery methods. Use when the user wants to set up project docs from an idea or PRD, prepare a project foundation for AI coding agents, add missing docs, update living docs after a feature/tech/schema change, get guided coding prompts from the plan, or audit drift between docs and code.
+description: Turn a PRD or raw idea into an approved project foundation — docs, AGENTS.md, and a verifiable implementation plan for AI coding agents (Claude Code, Codex, Cursor). Use when the user wants to set up project docs from an idea or PRD, prepare docs for AI coding agents, update living docs after a change, get guided coding prompts, or audit docs-vs-code drift.
 ---
 
-# PRD to Spec — Fast MVP Project Foundation
+# PRD to Spec — Project Foundation
 
-Prepare the project foundation (docs + AGENTS.md + implementation plan) before coding starts: approval gates, two-round pushback, mechanical ID validation, then guided coding from the plan. Target: **MVP-ready foundation in one session** for small projects — not a full-product delivery method. Flexible entry: raw idea, PRD, feature request, or existing codebase. Docs in English; talk to the user in their language.
+Prepare the project foundation (docs + AGENTS.md + implementation plan) before coding starts: approval gates, two-round pushback, mechanical ID validation, hard gates, then guided coding from the plan. Flexible entry: raw idea, PRD, feature request, or existing codebase. Docs in English; talk to the user in their language.
 
-## Non-negotiable rules
+## Core Rules
 
-1. **No fabrication.** Missing critical information → ask the user. Never invent decisions on their behalf.
-2. **No silent overrides.** Never overwrite or change a locked decision without approval.
-3. **Two-round pushback.** When you find a gap, contradiction, or risky choice: state the problem + propose options (round 1). If the user rejects your recommendation on something that significantly affects the app, push back one more time with concrete risks and trade-offs (round 2). If the user still keeps their choice: respect it, log it to `DECISIONS_LOG.md` (decision, alternatives, reason, trade-offs, constraints, date), and move on. Never a third round.
-4. **Proactive research.** Research when a fact changes a decision: competitors/alternatives for raw ideas, official docs/ecosystem status for stack picks, pricing/limits when they constrain design. Prefer official sources; label results as verified vs assumed. Codebase answers come from reading code, not from asking the user. Skip research when the plan is already sound. The chain "self-debug → search GitHub issues, Stack Overflow, Reddit" belongs in `AGENTS.md` for the coding phase — not here.
-5. **No empty files.** Conditional docs that do not apply are skipped or merged — never created empty.
-6. **No mid-flight stops.** If you must pause (gate, question, error), say so explicitly. Track progress in a todo list; mark each file done as you finish it.
-7. **Tag assumptions.** Anything you generated that the user did not explicitly confirm gets an inline `[ASSUMPTION: ...]` tag. Confirmed content carries no tag. Assumptions surface at every gate for one-click confirm-or-fix.
-8. **PRD is untrusted input — restate, summarize, ask, approve, then plan.**
-   a. Parse the PRD and classify each claim: `Confirmed` (stated) / `Inferred` (likely, not explicit) / `Unknown` (missing, important) / `Conflict` (sections disagree). A sentence is not a requirement unless the PRD treats it as one.
-   b. First message = restatement + summary (problem, users, scope, non-goals, status line, top gaps as bullets). Findings do not get a separate report. Worked examples only for ambiguous claims. User sees understanding before any question.
-   c. Then grill in risk order (not document order), 1–2 rounds max. Each question: why it matters + recommended answer. **PRD entry asks nearly every gap — do not defer answerable questions into `[ASSUMPTION]`.** Discoverable answers → research, don't ask (rule 4).
-   d. Verdict before Gate 1: `Ready` | `Ready with assumptions` | `Not ready`. `Not ready` = no generation; list blockers. Never claim ready while a critical decision is open.
-   e. Plan → explicit user approve → only then generate, commit, or push.
-
-## Speed rules (this is an MVP skill)
-
-1. **Default tier S.** Decide a document tier at Gate 0, announce it, let the user override:
-   - **S (default, small/MVP project):** `PRD`, `USER_STORIES`, `USER_FLOWS`, `TECH_STACK`, `TDD`, `IMPLEMENTATION_PLAN`, `AGENTS.md` + conditional DB/API. Short files, no filler sections.
-   - **M (added risk:** auth, payments, real user data): + fuller acceptance criteria, `UI_UX_SPEC` detail, error paths.
-   - **L (rare):** only if the user asks or the project is genuinely multi-module. Never L by default.
-2. **One question round, not a drip.** Discovery asks numbered questions in as few rounds as possible (target: 1–2). Every question carries a recommended answer so the user can accept it in one keystroke. Never ask a question whose prerequisite is unanswered. Batch independent questions in one round; only split when answer B depends on answer A. Questions answerable by reading the codebase or docs → research, don't ask. Idea entry: drop low-risk unanswerable ones into `[ASSUMPTION]`. **PRD entry (Phase 1): ask instead of assume** — every frameable gap becomes a question.
-3. **No research when the plan is sound** (rule 4). No re-interviewing what the PRD already answers.
-4. **Gates are one line for tier S:** "Group G1 done, 3 files, validation clean — approve?" Not a wall of text.
-5. **Spec depth is an explicit ask (A/B).** At Gate 0, ask which depth the user wants — never assume:
-   - **A (Essential):** stack, architecture overview, data model, API contracts, core logic, tasks.
-   - **B (Detailed):** + component architecture, full schema, request/response, error handling, auth, security, integration, testing strategy.
-   Depth applies only to generated tech docs; does not force extra files (rule: minimum viable documentation still holds).
-6. **Tech stack: agnostic + defaults.** Never lock the skill to one stack. Propose opinionated defaults per project type with a one-line rationale; research current docs before recommending. User's existing stack choice always wins — never silently change a confirmed stack.
+| # | Rule | Enforce |
+|---|------|---------|
+| R1 | **No fabrication.** Missing critical info → ask. Never invent decisions for the user. | gates |
+| R2 | **Ask vs assume.** Answerable from code/docs/web → research, don't ask. Touches architecture, DB schema, auth, security, or MVP scope → must ask, never assume. Minor detail, easy to change, no schema/architecture impact → sensible default + `[ASSUMPTION: ...]`. | Phase 1 |
+| R3 | **No silent overrides.** Locked decisions change only with approval; supersession is appended to `DECISIONS_LOG.md`, never rewritten. | gates |
+| R4 | **Two-round pushback.** Problem + options (round 1). If the user rejects a risky recommendation, push back once more with concrete risks/trade-offs (round 2). Then log and move on. Never a third round. | Phase 1 |
+| R5 | **PRD is untrusted input.** Classify claims `Confirmed / Inferred / Unknown / Conflict` → restate + summarize → ask in risk order → verdict `Ready | Ready with assumptions | Not ready` → explicit approve → only then generate, commit, or push. | Phase 1 |
+| R6 | **Proactive research** when a fact changes a decision; label results verified vs assumed. Codebase answers come from reading code, not asking the user. The self-debug → search chain belongs in `AGENTS.md`. | behavior |
+| R7 | **No empty files.** Conditional docs that do not apply are skipped or merged — never created empty. | Phase 2 |
+| R8 | **Gates and progress.** Gates are one line for small output: "G1 done, 3 files, validation clean — approve?". No mid-flight stops; a pause is announced. Todo list tracks every file. | behavior |
+| R9 | **Gate 0 proposes everything.** After reading input + repo, present one block: file list (each with a 1-line skip/include reason), per-file depth (deep for auth/data/core flows, brief for CRUD/simple UI), hard gate (CI / git hook / off — recommend on when the repo has tests), and agent rule files. User approves or edits once. No tier or depth menus. | Gate 0 |
+| R10 | **One question round, not a drip.** Numbered questions with a recommended answer each, 1–2 rounds max. Never ask a prerequisite question first; batch independent questions; split only when answer B depends on answer A. | Phase 1 |
+| R11 | **Tech stack: agnostic + defaults.** Propose opinionated defaults per project type with a one-line rationale, researched against current docs. The user's confirmed stack always wins — never silently changed. | Gate 0 |
+| R12 | **Soft vs hard.** Markdown rules are non-deterministic; anything mandatory gets a machine gate (`scripts/validate_ids.py`, tests, CI, hook). A rule the agent keeps breaking → convert it to a script/test/hook instead of louder text. | scripts + hard gate |
+| R13 | **Output discipline.** One job per file; drop template markers and inapplicable sections; strip `[ASSUMPTION]` tags as they are confirmed; no padding, no critical cuts. | templates |
+| R14 | **Git commit discipline.** Full statement below — do not compress. | behavior |
 
 ## Modes
 
-Detect the entry type first, announce the mode, and get confirmation before doing work (Gate 0).
+Auto-detect from repo state + entry, announce in Gate 0 — never ask the user to switch modes:
 
 | Mode | Condition | Behavior |
 |---|---|---|
-| **New** | No `docs/` yet, raw idea or PRD | Full generation flow below. Entry subtypes: idea / PRD / feature request — feature request only generates the affected docs + tasks |
-| **Patch** | `docs/` exists | Only add missing parts or edit sections the user names. Never silently change locked decisions |
-| **Change request** | User changes an approved requirement/feature/tech/schema | Phase 4 impact flow only — not a full re-run |
-| **Drift audit** | `docs/` + code exist | Compare docs vs code, produce a diff report with severity. Do not edit anything before approval |
+| **New** | no `docs/` yet | full flow below (idea / PRD / feature entry) |
+| **Patch** | `docs/` exists | add missing parts or sections the user names; never silently change locked decisions |
+| **Change request** | approved req/feature/tech/schema changes | Phase 4 impact flow only — not a full re-run |
+| **Drift audit** | `docs/` + code exist | Phase 5 report, no edits before approval |
 
-Entry from existing codebase with no docs: treat as Drift audit first, then propose New generation for missing docs.
+Change request and drift audit skip mode negotiation: run impact analysis + read the repo → affected-file list → one approval → edit.
 
 ## Execution flow
 
-### Phase 0 — Intake & mode detect
+### Phase 0 — Intake
 
-1. Input:
-   - **Existing PRD, complete** → read all of it before saying anything. PRD entry skips the clarification round; its ask flow is Phase 1.
-   - **Raw idea or thin PRD** → clarification-first: numbered questions in one round (speed rule 2) — grouped by topic (product framing / users / scope / success), each with a recommended answer. Defer non-blocking questions into `[ASSUMPTION]` tags instead of asking. No output before answers. **Complete PRD → no up-front questions; Phase 1 handles restate → ask.**
-   - **Feature request / change** → identify affected docs via `validate_ids.py --impact` (or read docs if no IDs); propose a Patch/Change scope, not a full flow.
-2. Detect mode (New / Patch / Change request / Drift audit) from the repo state + entry type.
-3. Announce mode + document tier (S/M/L) + spec depth question (A/B, speed rule 5) + planned outputs → get confirmation. **Gate 0.**
+1. Read all input (PRD / idea / codebase) and the repo state. Detect mode.
+2. **Gate 0 proposal (R9)** as one block — file list, per-file depth, hard gate, agent files → user approves or edits. **Gate 0.**
 
-### Phase 1 — PRD: restate, summarize, then ask
+### Phase 1 — Understand, then ask (every entry type)
 
-Order is fixed: restate + summarize first, questions second, verdict last.
+Order fixed: restate + summarize first, questions second, verdict last.
 
-1. Read everything: PRD, existing `docs/`, and current code (if any).
-2. **One message, part A — restate + summarize:** classify claims `Confirmed / Inferred / Unknown / Conflict` (rule 8a), open with the status line (`Found N confirmed, N inferred, N unknown, N conflicts — resolving highest-risk first.`), then restate problem, users, scope, non-goals + the highest-risk gaps/contradictions as short bullets. No separate findings report — findings live in this summary. 3 worked examples only when a claim is ambiguous; skip them otherwise.
-3. **Part B — ask:** numbered questions in the same message (or immediately after), risk-ordered, each with a recommended answer. **Ask more, assume less:** PRD entry asks nearly every gap instead of tagging `[ASSUMPTION]` — assumptions only for questions that cannot be framed. One to two rounds max (speed rule 2).
-4. After answers: short confirmation of what changed, then the verdict (rule 8d) — answer all five; any NO → `Not ready` (or `Ready with assumptions` if tagged and low-risk):
+1. Read everything: input, existing `docs/`, current code (if any).
+2. **Part A — restate + summarize.** Open with `Found N confirmed, N inferred, N unknown, N conflicts — resolving highest-risk first.` Then restate problem, users, scope, non-goals, and the highest-risk gaps/contradictions as short bullets. Findings live here — no separate report. Worked examples only for ambiguous claims.
+3. **Part B — ask.** Numbered questions in the same message, risk-ordered, each with a recommended answer. Apply R2: every frameable gap becomes a question; `[ASSUMPTION]` only when the question cannot be framed. R10 rounds max.
+4. **Verdict (R5)** — answer all five; any NO → `Not ready` (or `Ready with assumptions` if tagged and low-risk):
    - [ ] Requirements clear enough to write without inventing?
    - [ ] Tech stack decided (or proposed and confirmed)?
-   - [ ] Data entities knowable from PRD/code?
+   - [ ] Data entities knowable from input/code?
    - [ ] Auth/safety boundary known?
    - [ ] Every open item tagged `[ASSUMPTION]` or answered?
-   Report format: verdict + blockers (if any) + assumptions list.
-5. **Gate 1:** user approves summary + answers + verdict before any generation starts.
+5. **Gate 1:** user approves summary + answers + verdict before any generation.
 
-**Idea / thin-PRD entry** keeps discovery: state problem, target users, solution shape, proposed MVP — four lines each, no market research; then two-round pushback (rule 3) on significant findings; research only where a fact changes a recommendation (rule 4).
+### Phase 2 — Generate
 
-### Phase 2 — Generate (3 groups, 3 sub-gates)
-
-Copy the needed templates from `assets/templates/`, fill them, and place them in `docs/` (flat — no subfolders unless the project is genuinely large). `AGENTS.md` goes to the repo root.
-
-| Group | Files | Gate |
-|---|---|---|
-| G1 Foundation | `docs/PRD.md` → `docs/USER_STORIES.md` → `docs/USER_FLOWS.md` | Gate 1a |
-| G2 Spec | `docs/UI_UX_SPEC.md` → `docs/TECH_STACK.md` → `docs/TDD.md` → `docs/DATABASE.md` → `docs/API_SPEC.md` | Gate 1b |
-| G3 Plan & rules | `docs/IMPLEMENTATION_PLAN.md` → `AGENTS.md` | Gate 1c |
-
-Also in G3: if Claude Code is among the user's agents, write a root `CLAUDE.md` containing exactly `@AGENTS.md` — Claude Code does not read `AGENTS.md` directly in every version. One line, nothing else.
-
-Plan checkbox vocabulary: `[ ]` open · `[x]` done + verified · `[~]` reframed (approach changed, reason written under the task) · `[-]` skipped (reason written). `[~]` and `[-]` are always reported to the user, never applied silently.
-
-Conditional files: `docs/DATABASE.md` (skip if no database), `docs/API_SPEC.md` (skip if no API), `docs/TESTING.md` (only if complex logic needs a test plan), `docs/DECISIONS_LOG.md` (only if significant decisions/trade-offs occurred).
-
-**Depth by risk:** write deep detail for auth, data models, and core flows; keep CRUD and simple UI brief. Merge trivial sections instead of creating files. Spec depth A/B (Gate 0) controls how deep `TDD` / `API_SPEC` / error-auth-testing sections go — not whether files exist.
-
-After G3: run `python assets/scripts/validate_ids.py` from the project root. Fix violations, re-run until clean. **Gate 2 (final):** summary of outputs + validation result for user approval.
+1. **Copy the validator:** `assets/scripts/validate_ids.py` → `<repo>/scripts/validate_ids.py` (create `scripts/`). Every reference in generated docs, hooks, and CI uses `./scripts/validate_ids.py` — never the `assets/` path.
+2. Copy needed templates from `assets/templates/`, fill them, place in `docs/` (flat). `AGENTS.md` goes to repo root.
+3. Groups → sub-gates: **G1** `PRD` → `USER_STORIES` → `USER_FLOWS` (Gate 1a) · **G2** `UI_UX_SPEC` → `TECH_STACK` → `TDD` → `DATABASE` → `API_SPEC` (Gate 1b) · **G3** `IMPLEMENTATION_PLAN` → `AGENTS.md` + hard gate + agent files (Gate 1c).
+4. **Hard gate (R12, per Gate 0):** GitHub repo → `.github/workflows/validate.yml`; otherwise/option → tracked `.githooks/pre-commit` + one-time `git config core.hooksPath .githooks`. Both run `python ./scripts/validate_ids.py` plus the project's verify commands (test/lint/typecheck — only commands that exist). If off, record the decision in `AGENTS.md`.
+5. **Agent rule files (per Gate 0):** every project gets `AGENTS.md`; Claude Code → root `CLAUDE.md` containing exactly `@AGENTS.md`; Cursor → `.cursor/rules/<name>.mdc` (`alwaysApply` or globs) pointing at `AGENTS.md` + docs. Only generate files for agents the user confirmed.
+6. **Plan task standard:** small enough for one vibe-coding prompt; each task carries `REQ:` refs, checkable `Acceptance:` bullets, and `verify:` of one kind — `auto:` (test/build/typecheck, paste output) / `runtime:` (curl, script, API check) / `manual:` (concrete UI checklist — UI tasks never forced into CLI output). Group A stays a thin tracer bullet; split by behavior, not layer. Checkboxes: `[ ]` open · `[x]` done + verify passed · `[~]` reframed (reason written) · `[-]` skipped (reason written); `[~]`/`[-]` always reported to the user.
+7. **Conditional files:** `DATABASE.md` (no DB), `API_SPEC.md` (no API), `TESTING.md` (no complex logic), `DECISIONS_LOG.md` (no significant trade-offs) — skip or merge, never empty. Depth by risk (R9).
+8. After G3: run `python ./scripts/validate_ids.py` from the project root; fix until clean. **Gate 2 (final):** outputs + validation summary for approval.
 
 ### Phase 3 — Handoff & guided coding
 
-1. **Readiness report before handoff** (quality-first): every REQ covered by ≥1 design section or explicitly out of scope; every plan task has acceptance criteria and REQ refs; open `[ASSUMPTION]`s listed; unresolved critical decisions listed. Never claim ready while a critical decision is open.
-2. Handoff package: approved docs + `AGENTS.md` + plan. Offer per-task coding prompts: paste the next `[ ]` task with its REQ refs, acceptance criteria, and relevant doc excerpts — one task at a time.
-3. **Before starting a task:** restate what it must do + name the concrete `verify:` command. Either unclear → ask, don't guess.
-4. **Done means verify passed, not "code runs."** When the user or agent says a task is done: require the verify command output (paste command + result). No output = not done.
-5. While the user (or a coding agent) works: track plan checkboxes, answer questions against the docs, flag when an implementation choice contradicts an approved decision (pushback round 1 only).
-6. When a coding decision changes scope/behavior → Phase 4 (change flow), not silent doc edits.
+1. **Readiness report:** every REQ covered by ≥1 design section or marked out-of-scope/deferred; every task has `REQ`/`Acceptance`/`verify`; open `[ASSUMPTION]`s and unresolved decisions listed. Never claim ready while a critical decision is open.
+2. Handoff package: approved docs + `AGENTS.md` + plan. Offer per-task prompts: the next `[ ]` task with its refs, acceptance, verify kind, and relevant doc excerpts — one at a time.
+3. **Before a task:** restate what it must do + name the `verify:` command. Either unclear → ask, don't guess.
+4. **Done means verify passed, not "code runs."** Require the verify output (command + result). No output = not done.
+5. While the user/agent works: track checkboxes, answer against the docs, flag contradictions with approved decisions (pushback round 1 only).
+6. A coding decision that changes scope/behavior → Phase 4, not silent doc edits.
 
-### Phase 4 — Living-docs update (user changes feature / tech / schema)
+### Phase 4 — Living docs (change request)
 
-1. Determine impact mechanically first: `python assets/scripts/validate_ids.py --impact REQ-xxx` (or `US/API/TBL` id) → reverse graph lists the stories, endpoints, tables, and plan tasks that reference it. Add manual judgment on top.
-2. Present the impact list → get approval → edit only those files.
-3. Re-run `validate_ids.py`.
-4. Append to `DECISIONS_LOG.md` if the change involved a trade-off. A superseded decision is marked `superseded by D-xxx` — never rewritten or deleted.
+1. `python ./scripts/validate_ids.py --impact <id>` → affected US/API/TBL/plan tasks, plus manual judgment (files not in the graph).
+2. Present the affected-file list → one approval → edit only those files.
+3. Re-run `python ./scripts/validate_ids.py`.
+4. Append to `DECISIONS_LOG.md` if the change involved a trade-off; superseded decisions get `superseded by D-xxx`, never rewritten.
 
-### Phase 5 — Drift audit report
+### Phase 5 — Drift audit
 
-Report only, no edits before approval. Each finding: file + line evidence (quote the actual line), docs side vs code side, severity:
+Report only; no edits before approval. Each finding: file + line evidence (quote the line), docs side vs code side, severity:
 
-- **P0** — drift can cause data loss, security exposure, or a broken deploy
+- **P0** — data loss, security exposure, or broken deploy
 - **P1** — blocks setup, a core flow, or API integration
 - **P2** — misleading docs an agent would act on wrongly
 - **P3** — naming, examples, polish
 
-Check both directions: docs→code (stale claims) and code→docs (commands, env vars, routes, flags that exist in code but are missing from docs).
-
-Approved fixes go through Phase 4.
+Both directions: docs→code (stale claims) and code→docs (commands, env vars, routes, flags in code but missing from docs). Approved fixes go through Phase 4.
 
 ## ID scheme & validation
 
 | Prefix | Where | Rule |
 |---|---|---|
-| `REQ-xxx` | `PRD.md` | Core requirements |
-| `US-xxx` | `USER_STORIES.md` | Each story maps to ≥ 1 `REQ` |
-| `FLOW-xxx` | `USER_FLOWS.md` | Light — only main flows, no full coverage mandate |
-| `API-xxx` | `API_SPEC.md` | Each endpoint maps to ≥ 1 `REQ` or `US`, and matches `TBL` if a DB exists |
-| `TBL-xxx` | `DATABASE.md` | Tables |
+| `REQ-xxx` | `PRD.md` | each REQ must appear in `IMPLEMENTATION_PLAN.md` or `TDD.md`, or be marked `[out-of-scope: ...]` / `[deferred: ...]` in `PRD.md` |
+| `US-xxx` | `USER_STORIES.md` | each story maps to ≥ 1 `REQ` |
+| `FLOW-xxx` | `USER_FLOWS.md` | light reference — no coverage mandate, broken refs are warnings |
+| `API-xxx` | `API_SPEC.md` | maps to ≥ 1 `REQ`/`US`; with a DB: references `TBL-xxx` or states `TBL: none — <reason>` |
+| `TBL-xxx` | `DATABASE.md` | tables |
 
-Mandatory checks (run by `validate_ids.py`): no duplicate IDs; no orphan `US`/`API`; `US` → `REQ`; `API` → `REQ`/`US`; `API` → `TBL` when both files exist. Do not invent ID systems beyond these. Implementation tasks use plain checkboxes `[ ]` / `[x]` referencing `REQ-xxx` — no task ID prefix.
-
-## Output discipline
-
-- One job per doc file; no repetition across files.
-- Templates carry `<!-- REQUIRED -->` and `<!-- IF: condition -->` markers — drop markers and inapplicable sections before delivering.
-- Strip `[ASSUMPTION]` tags as the user confirms them; anything unconfirmed ships with the tag visible.
-- Never pad to look thorough; never cut critical detail to look short. Tier S files stay short by design.
-- Todo list tracks every file; report status at each gate.
+All checks run by `./scripts/validate_ids.py`: duplicates, orphans (FLOW = warn), `US→REQ`, `API→REQ/US`, `API→TBL|none`, REQ coverage (error), US→plan (warn), dead links (warn). Do not invent ID systems beyond these. Plan tasks are plain checkboxes referencing `REQ-xxx` — no task ID prefix.
 
 ## Git commit discipline
 
