@@ -1,7 +1,7 @@
 <!--
 USER_STORIES.md — User Stories
 Purpose: break requirements into deliverable stories with acceptance criteria.
-ID scheme: US-xxx (required). Every US maps to >= 1 REQ-xxx (validated by validate_ids.py).
+ID scheme: US-xxx (required). Every US maps to >= 1 REQ-xxx (validated by ./scripts/validate_ids.py).
 Rule: a story without acceptance criteria is not done. Merge trivial CRUD stories.
 Delete this comment block after filling.
 -->
