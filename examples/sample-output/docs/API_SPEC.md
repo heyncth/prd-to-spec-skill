@@ -11,7 +11,8 @@ Base URL `/`, JSON in/out, auth = `X-API-Key` header. No pagination (MVP: ≤ 10
 ## Endpoints
 
 ### API-001 — Shorten a URL
-**Maps to:** REQ-001, TBL-001
+**Maps to:** REQ-001
+**TBL:** TBL-001
 `POST /links`
 **Auth:** API key
 **Request:** `{ "url": "https://..." }` (must be http/https, ≤ 2048 chars)
@@ -19,14 +20,16 @@ Base URL `/`, JSON in/out, auth = `X-API-Key` header. No pagination (MVP: ≤ 10
 **Errors:** 400 invalid_url · 401 unauthorized
 
 ### API-002 — Redirect
-**Maps to:** REQ-002, REQ-004, TBL-001
+**Maps to:** REQ-002, REQ-004
+**TBL:** TBL-001
 `GET /:code`
 **Auth:** none (public redirect)
 **Success:** `302` + `Location` header; increments TBL-001.clicks
 **Errors:** 404 not_found
 
 ### API-003 — List links
-**Maps to:** REQ-005, REQ-003, TBL-001
+**Maps to:** REQ-005, REQ-003
+**TBL:** TBL-001
 `GET /links`
 **Auth:** API key
 **Success:** `200 [ { "code", "original_url", "clicks", "created_at" } ]` newest first
