@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Cross-document ID validation for prd-to-spec-skill.
 
-Usage:
-  python assets/scripts/validate_ids.py [project_root]
-  python assets/scripts/validate_ids.py --impact REQ-001 [project_root]
+Usage (script lives at ./scripts/validate_ids.py in the target project):
+  python ./scripts/validate_ids.py [project_root]
+  python ./scripts/validate_ids.py --impact REQ-001 [project_root]
 
 Checks (default mode):
   1. No duplicate ID definitions (REQ/US/FLOW/API/TBL).
   2. Every US-xxx defines at least one REQ reference.
   3. Every API-xxx defines at least one REQ or US reference.
-  4. Every referenced ID exists (no orphan references).
-  5. If both API_SPEC.md and DATABASE.md exist but APIs never
-     reference a TBL: warning only.
+  4. Referenced IDs must exist (FLOW-xxx orphans are warnings only).
+  5. Every REQ-xxx has coverage in IMPLEMENTATION_PLAN.md or TDD.md,
+     or is marked [out-of-scope: ...] / [deferred: ...] in PRD.md.
+  6. When DATABASE.md exists: every API-xxx block references a TBL-xxx
+     or states "TBL: none" (health check, webhook, third-party proxy).
+  7. US -> plan coverage warning; dead relative link warning.
 
 --impact mode: reverse-graph from one ID -> affected US/API/TBL
 (id propagation over the docs) plus plan-task lines referencing them.
@@ -192,16 +195,59 @@ def main() -> int:
                         rf"\b{re.escape(full)}\b", docs["DECISIONS"]):
                     warnings.append(f"{fname}: references {full} not in DECISIONS_LOG")
                 continue
+            if full.startswith("FLOW-"):
+                if full not in defined:
+                    warnings.append(f"{fname}: references {full} not defined (light ID)")
+                continue
             if full not in defined:
                 errors.append(f"{fname}: orphan reference {full} (not defined)")
 
-    # 5. API x DB coverage warning
-    if "API_SPEC" in docs and "DATABASE" in docs:
-        if not re.search(r"\bTBL-\d{3}\b", docs["API_SPEC"]):
-            warnings.append("API_SPEC.md references no TBL despite DATABASE.md existing")
-
-    # 6. US -> plan coverage: covered if the US id or any REQ it maps to appears in plan
+    # 5. REQ coverage: plan or TDD, else [out-of-scope]/[deferred] marker in PRD
     plan_text = docs.get("IMPLEMENTATION_PLAN", "")
+    tdd_text = docs.get("TDD", "")
+    prd_lines = docs.get("PRD", "").splitlines()
+    for rid in sorted(i for i in defined if i.startswith("REQ-")):
+        if re.search(rf"\b{re.escape(rid)}\b", plan_text + tdd_text):
+            continue
+        cand = "\n".join(
+            l for l in prd_lines if re.search(rf"\b{re.escape(rid)}\b", l)
+        )
+        # heading form: also look in the section under the heading
+        for i, l in enumerate(prd_lines):
+            if re.match(rf"^#{{1,6}}\s*{re.escape(rid)}\b", l):
+                for l2 in prd_lines[i + 1:]:
+                    if re.match(r"^#{1,6}\s", l2):
+                        break
+                    cand += "\n" + l2
+        marked = bool(re.search(r"\[(?:out-of-scope|deferred)\b[^\]]*\]", cand, re.I))
+        if not marked:
+            errors.append(
+                f"{rid}: no plan/TDD coverage and not marked "
+                "[out-of-scope: ...] or [deferred: ...] in PRD"
+            )
+
+    # 6. Per-API TBL coverage when a database exists
+    if "DATABASE" in docs and "API_SPEC" in docs:
+        api_text_full = docs["API_SPEC"]
+        blocks = {}
+        for m in re.finditer(
+            rf"^#{{1,6}}\s*(API-\d{{3}})\b.*?(?=^#{{1,6}}\s*API-\d{{3}}\b|^##\s|\Z)",
+            api_text_full, re.M | re.S,
+        ):
+            blocks[m.group(1)] = m.group(0)
+        for api in sorted(i for i in defined if i.startswith("API-")):
+            blk = blocks.get(api, "")
+            if not blk:
+                blk = "\n".join(l for l in api_text_full.splitlines()
+                                if re.search(rf"\b{re.escape(api)}\b", l))
+            if not re.search(r"\bTBL-\d{3}\b", blk) and not re.search(
+                    r"TBL:\**\s*none", blk, re.I):
+                errors.append(
+                    f"{api}: no TBL reference and no 'TBL: none' "
+                    "(DATABASE.md exists)"
+                )
+
+    # 7. US -> plan coverage: covered if the US id or any REQ it maps to appears in plan
     if plan_text:
         for us in [i for i in defined if i.startswith("US-")]:
             if re.search(rf"\b{re.escape(us)}\b", plan_text):
@@ -215,7 +261,7 @@ def main() -> int:
             if reqs and not any(re.search(rf"\b{re.escape(r)}\b", plan_text) for r in reqs):
                 warnings.append(f"{us}: neither it nor its REQs ({', '.join(reqs)}) appear in plan")
 
-    # 7. Dead relative links inside docs/
+    # 8. Dead relative links inside docs/
     for fname, text in docs.items():
         for m in re.finditer(r"\]\((?!https?://|#|mailto:)([^)]+)\)", text):
             target = m.group(1).split("#")[0].strip()
